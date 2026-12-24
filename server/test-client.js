@@ -6,6 +6,7 @@ const ws = new WebSocket(`ws://localhost:3000/ws?matchId=demo&since=${since}`);
 ws.on('open', () => console.log('Connected, asking for balls after', since));
 ws.on('message', (data) => {
   const m = JSON.parse(data);
+  if (m.type === 'chat') console.log(`CHAT ${m.name}: ${m.text}`);
   if (m.type === 'ball') {
     console.log(`seq ${m.seq} | over ${m.over_no}.${m.ball_no} | ${m.batter} | runs ${m.runs + m.extra_runs}${m.is_wicket ? ' | WICKET' : ''}`);
   }
