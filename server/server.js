@@ -2,6 +2,8 @@ const express = require('express');
 const cors = require('cors');
 const { Pool } = require('pg');
 const { createAuthRouter, requireAuth } = require('./auth');
+const { createMatchRouter } = require('./matches');
+const { createSimulator } = require('./simulator');
 
 if (!process.env.JWT_SECRET) {
   console.error('JWT_SECRET is missing in .env');
@@ -30,9 +32,35 @@ async function start() {
       role TEXT NOT NULL DEFAULT 'fan' CHECK (role IN ('fan', 'admin')),
       created_at TIMESTAMPTZ NOT NULL DEFAULT now()
     )`);
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS matches (
+      id TEXT PRIMARY KEY,
+      team_a TEXT NOT NULL,
+      team_b TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS balls (
+      match_id TEXT NOT NULL REFERENCES matches(id),
+      seq INTEGER NOT NULL,
+      innings INTEGER NOT NULL,
+      over_no INTEGER NOT NULL,
+      ball_no INTEGER NOT NULL,
+      batter TEXT NOT NULL,
+      bowler TEXT NOT NULL,
+      runs INTEGER NOT NULL,
+      extra_type TEXT,
+      extra_runs INTEGER NOT NULL DEFAULT 0,
+      is_wicket BOOLEAN NOT NULL DEFAULT false,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+      PRIMARY KEY (match_id, seq)
+    )`);
   console.log('Database connected');
+  const simulator = await createSimulator(pool);
+  app.use('/api/matches', createMatchRouter(pool, simulator));
   const PORT = process.env.PORT || 3000;
-  app.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`));
+  app.listen(PORT, () => {
+    console.log(`Server running on http://localhost:${PORT}`);
+    simulator.start();
+  });
 }
 
 start().catch((err) => {
