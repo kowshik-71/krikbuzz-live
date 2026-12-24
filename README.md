@@ -4,6 +4,8 @@ Real-time cricket match centre with AI commentary, over predictions and fan chat
 
 **Stack:** Node.js, Express, ws, PostgreSQL (Neon), Groq, plain HTML/CSS/JS.
 
+**Bonus:** installable PWA with offline scorecard, wicket push notifications (needs VAPID keys in `.env`), voice "Ask the match" (Chrome).
+
 ## Run locally
 1. Node 20.6 or later. In the main folder: `npm install`
 2. `cd server`, copy `.env.example` to `.env` and fill it in.

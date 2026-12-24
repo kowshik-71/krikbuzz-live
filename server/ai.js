@@ -82,7 +82,22 @@ function guessIntent(q) {
   return 'unsupported';
 }
 
+// Clear, common questions are matched by our code, without the AI
+function directIntent(question) {
+  const q = question.toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (/yesterday|last |previous|next |will |predict|over \d|innings \d/.test(q + ' ')) return null;
+  if (/top ?scor|highest scor|most runs/.test(q)) return 'top_scorer';
+  if (/most wickets|top bowler|best bowler|top wicket/.test(q)) return 'top_wicket_taker';
+  if (/run ?rate/.test(q)) return 'run_rate';
+  if (/most (sixes|6s)/.test(q)) return 'most_sixes';
+  if (/most (fours|4s)/.test(q)) return 'most_fours';
+  if (/^((what is|what s|tell me) )?(the )?(current )?score( now)?$/.test(q)) return 'score';
+  return null;
+}
+
 async function understand(question) {
+  const direct = directIntent(question);
+  if (direct) return { intent: direct };
   try {
     const text = await groq(
       process.env.GROQ_MODEL || 'openai/gpt-oss-120b',
@@ -133,6 +148,7 @@ async function createAI(pool, live) {
       return res.status(400).json({ error: 'Question must be 1-200 characters' });
     }
     const { intent, player } = await understand(question);
+    console.log(`Ask: "${question}" -> ${intent}`);
     const { rows } = await pool.query(
       `SELECT * FROM balls WHERE match_id = $1
        AND innings = (SELECT MAX(innings) FROM balls WHERE match_id = $1) ORDER BY seq`,
@@ -145,4 +161,4 @@ async function createAI(pool, live) {
   return { commentate, router };
 }
 
-module.exports = { createAI, answerFrom, guessIntent };
+module.exports = { createAI, answerFrom, guessIntent, directIntent };

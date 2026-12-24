@@ -8,6 +8,7 @@ const { createLive } = require('./live');
 const { createPredictionRouter } = require('./predictions');
 const { createChatRouter } = require('./chat');
 const { createAI } = require('./ai');
+const { createPush } = require('./push');
 
 if (!process.env.JWT_SECRET) {
   console.error('JWT_SECRET is missing in .env');
@@ -61,8 +62,11 @@ async function start() {
   console.log('Database connected');
   const live = createLive(pool);
   const ai = await createAI(pool, live);
+  const push = await createPush(pool);
+  app.use('/api/push', push.router);
   const simulator = await createSimulator(pool, (matchId, ball) => {
     live.onBall(matchId, ball); // fans get the ball first
+    push.notify(ball).catch((err) => console.error('Push:', err.message));
     ai.commentate(matchId, ball).catch((err) => console.error('Commentary:', err.message));
   });
   app.use('/api/matches', ai.router);

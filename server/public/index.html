@@ -2,6 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Krikbuzz Live</title>
+<link rel="manifest" href="/manifest.json">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#eef3ef;--card:#fff;--ink:#12241b;--line:#cbd8cf;--board:#0d4a2f;--flood:#ffd43b;--out:#c92a2a}
@@ -177,4 +178,4 @@ async function start() {
   } catch (e) { say(e.message); setTimeout(start, 3000); }
 }
 start();
-</script></body></html>
+</script><script src="/extras.js"></script></body></html>
