@@ -13,11 +13,35 @@ function createLive(pool) {
     client.ws.send(JSON.stringify(message));
   }
 
-  function broadcast(matchId, message) {
+  function deliver(matchId, message) {
     for (const client of rooms.get(matchId) || []) {
       if (client.pending) client.pending.push(message); // still replaying
       else send(client, message);
     }
+  }
+
+  // With REDIS_URL, every instance receives every message through Redis
+  let publisher = null;
+  if (process.env.REDIS_URL) {
+    const { createClient } = require('redis');
+    const pub = createClient({ url: process.env.REDIS_URL });
+    const sub = pub.duplicate();
+    pub.on('error', (err) => console.error('Redis:', err.message));
+    sub.on('error', (err) => console.error('Redis:', err.message));
+    Promise.all([pub.connect(), sub.connect()])
+      .then(() => sub.subscribe('live', (raw) => {
+        const { matchId, message } = JSON.parse(raw);
+        deliver(matchId, message);
+      }))
+      .then(() => { publisher = pub; console.log('Redis: connected'); })
+      .catch((err) => console.error('Redis:', err.message));
+  }
+
+  function broadcast(matchId, message) {
+    if (publisher?.isReady) {
+      publisher.publish('live', JSON.stringify({ matchId, message }))
+        .catch(() => deliver(matchId, message));
+    } else deliver(matchId, message);
   }
 
   const onBall = (matchId, ball) =>

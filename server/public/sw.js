@@ -1,7 +1,10 @@
-const CACHE = 'krikbuzz-v1';
+const CACHE = 'krikbuzz-v2';
 const SHELL = ['/', '/extras.js', '/manifest.json', '/icon.svg'];
 
-self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL))));
+self.addEventListener('install', (e) => {
+  self.skipWaiting();
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)));
+});
 
 // Network first, saved copy when offline
 self.addEventListener('fetch', (e) => {
@@ -15,7 +18,7 @@ self.addEventListener('fetch', (e) => {
 });
 
 self.addEventListener('push', (e) => e.waitUntil(
-  self.registration.showNotification('Wicket!', { body: e.data.text(), icon: '/icon.svg' })));
+  self.registration.showNotification('Wicket!', { body: e.data.text(), icon: '/icon.svg', tag: 'wicket', renotify: true })));
 
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();

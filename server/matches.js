@@ -40,7 +40,7 @@ function createMatchRouter(pool, simulator) {
   });
 
   router.post('/:id/simulate', requireAuth, requireRole('admin'), async (req, res) => {
-    if (req.params.id !== 'demo') return res.status(404).json({ error: 'Match not found' });
+    if (req.params.id !== 'demo' || process.env.RUN_SIMULATOR === 'false') return res.status(404).json({ error: 'Match not found' });
     res.json({ ball: await simulator.bowlNext() });
   });
 

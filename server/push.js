@@ -11,6 +11,8 @@ async function createPush(pool) {
   await pool.query(`CREATE TABLE IF NOT EXISTS push_subs (
     endpoint TEXT PRIMARY KEY, sub JSONB NOT NULL)`);
 
+  console.log(enabled ? 'Push: enabled' : 'Push: VAPID keys missing in .env');
+
   const router = express.Router();
   router.get('/key', (req, res) => res.json({ key: enabled ? publicKey : null }));
   router.post('/subscribe', requireAuth, async (req, res) => {
@@ -31,9 +33,11 @@ async function createPush(pool) {
     if (!enabled || !ball.is_wicket || Date.now() - lastSent < 60000) return;
     lastSent = Date.now();
     const { rows } = await pool.query('SELECT sub FROM push_subs');
+    console.log(`Push: wicket alert to ${rows.length} subscriber(s)`);
     const body = `${ball.batter} is out, bowled by ${ball.bowler}`;
     await Promise.all(rows.map(({ sub }) =>
       webpush.sendNotification(sub, body).catch(async (err) => {
+        console.error('Push failed:', err.statusCode || err.message);
         if (err.statusCode === 404 || err.statusCode === 410) {
           await pool.query('DELETE FROM push_subs WHERE endpoint = $1', [sub.endpoint]);
         }

@@ -35,5 +35,7 @@ With the server running: `node --test test/contract.test.js`
 **At 100,000 fans:** one Node process runs out of memory and CPU for socket fan-out first, then replay queries flood the database when many fans reconnect. Fixes: several WebSocket servers with Redis pub/sub, a separate simulator process, cached recent balls.
 
 ## Known limits
-- One server instance only (rate limit and rooms are in memory).
+- Two instances: set `REDIS_URL` on both and `RUN_SIMULATOR=false` on the second. The chat rate limit is still per instance.
+- AI commentary: a fresh line per ball while viewers watch; otherwise AI-written batch lines filled with that ball's players.
+- Innings summary: GET /api/matches/:id/summary.
 - If Groq is down, chat moderation falls back to a small word list.

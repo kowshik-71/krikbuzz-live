@@ -30,6 +30,7 @@ form{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}form input{flex:1;min-wi
   <div aria-live="polite"><div id="score">–</div><div id="info">Loading score…</div></div>
   <div id="over" aria-label="Balls in this over"></div>
 </header>
+<p id="user" style="text-align:right;margin:8px 16px 0" hidden><span id="who"></span> <button id="logout" type="button">Log out</button></p>
 <p id="msg" role="alert" style="text-align:center;margin:8px"></p>
 <main>
   <section id="account"><h2>Log in to play</h2>
@@ -67,7 +68,19 @@ async function api(path, body) {
   return data;
 }
 const say = (text) => { $('msg').textContent = text; };
-const showAccount = () => { $('account').hidden = !!token; };
+function showAccount() {
+  $('account').hidden = !!token;
+  $('user').hidden = !token;
+  const name = localStorage.getItem('userName');
+  $('who').textContent = name ? `Logged in as ${name}` : 'Logged in';
+}
+$('logout').addEventListener('click', () => {
+  token = null;
+  localStorage.removeItem('token');
+  localStorage.removeItem('userName');
+  say('Logged out.');
+  showAccount();
+});
 
 function addItem(list, text, id) {
   const ul = $(list);
@@ -154,7 +167,7 @@ function onSubmit(id, run) {
 onSubmit('auth', async (e) => {
   const data = await api('/api/auth/' + e.submitter.value, {
     name: $('name').value, email: $('email').value, password: $('password').value });
-  token = data.token; localStorage.setItem('token', token); showAccount();
+  token = data.token; localStorage.setItem('token', token); localStorage.setItem('userName', data.user.name); showAccount();
 });
 onSubmit('predict', async () => {
   if (!next) return;
