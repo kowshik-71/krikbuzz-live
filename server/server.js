@@ -5,6 +5,7 @@ const { createAuthRouter, requireAuth } = require('./auth');
 const { createMatchRouter } = require('./matches');
 const { createSimulator } = require('./simulator');
 const { createLive } = require('./live');
+const { createPredictionRouter } = require('./predictions');
 
 if (!process.env.JWT_SECRET) {
   console.error('JWT_SECRET is missing in .env');
@@ -58,6 +59,7 @@ async function start() {
   const live = createLive(pool);
   const simulator = await createSimulator(pool, live.onBall);
   app.use('/api/matches', createMatchRouter(pool, simulator));
+  app.use('/api/matches', await createPredictionRouter(pool));
   const PORT = process.env.PORT || 3000;
   const server = app.listen(PORT, () => {
     console.log(`Server running on http://localhost:${PORT}`);
