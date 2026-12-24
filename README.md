@@ -1,0 +1,37 @@
+# Krikbuzz Live
+
+Real-time cricket match centre with AI commentary, over predictions and fan chat.
+
+**Stack:** Node.js, Express, ws, PostgreSQL (Neon), Groq, plain HTML/CSS/JS.
+
+## Run locally
+1. Node 20.6 or later. In the main folder: `npm install`
+2. `cd server`, copy `.env.example` to `.env` and fill it in.
+3. `node --env-file=.env server.js`, then open http://localhost:3000
+
+## Tests
+In `server`: `node --test test/unit.test.js`
+
+With the server running: `node --test test/contract.test.js`
+
+## API
+| Method and path | Use |
+|---|---|
+| GET /api/health | Health check |
+| POST /api/auth/signup, /api/auth/login | Get a token |
+| GET /api/matches, /api/matches/:id/balls?since=seq | Matches and replay |
+| GET /api/matches/:id/score, /next-over, /leaderboard, /chat | Read match data |
+| POST /api/matches/:id/predictions, /chat, /ask | Fan actions (token) |
+| POST /api/matches/:id/simulate | Admin only |
+| WS /ws?matchId=demo&since=seq | Live balls, commentary, chat |
+
+## Design notes
+**Missed balls:** every ball has a sequence number. A reconnecting client sends the last one. The server buffers live messages while it reads older balls from the database, then sends both in order.
+
+**No invented stats:** the AI only classifies the question. Code calculates the numbers. AI commentary containing digits is replaced by a template.
+
+**At 100,000 fans:** one Node process runs out of memory and CPU for socket fan-out first, then replay queries flood the database when many fans reconnect. Fixes: several WebSocket servers with Redis pub/sub, a separate simulator process, cached recent balls.
+
+## Known limits
+- One server instance only (rate limit and rooms are in memory).
+- If Groq is down, chat moderation falls back to a small word list.

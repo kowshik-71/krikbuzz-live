@@ -106,4 +106,4 @@ async function createChatRouter(pool, broadcast) {
   return router;
 }
 
-module.exports = { createChatRouter };
+module.exports = { createChatRouter, isRateLimited, isAbusive };

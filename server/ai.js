@@ -145,4 +145,4 @@ async function createAI(pool, live) {
   return { commentate, router };
 }
 
-module.exports = { createAI };
+module.exports = { createAI, answerFrom, guessIntent };

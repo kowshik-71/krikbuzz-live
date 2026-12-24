@@ -101,4 +101,4 @@ async function createSimulator(pool, onBall = () => {}) {
   return { bowlNext, start: loop };
 }
 
-module.exports = { createSimulator };
+module.exports = { createSimulator, apply };
