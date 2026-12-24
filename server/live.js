@@ -67,7 +67,9 @@ function createLive(pool) {
     wss.on('close', () => clearInterval(timer));
   }
 
-  return { attach, broadcast, onBall };
+  const hasViewers = (matchId) => (rooms.get(matchId)?.size || 0) > 0;
+
+  return { attach, broadcast, onBall, hasViewers };
 }
 
 module.exports = { createLive };
