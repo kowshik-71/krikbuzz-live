@@ -24,15 +24,16 @@ function createMatchRouter(pool, simulator) {
       `SELECT innings,
          SUM(runs + extra_runs)::int AS runs,
          COUNT(*) FILTER (WHERE is_wicket)::int AS wickets,
-         COUNT(*) FILTER (WHERE extra_type IS NULL)::int AS legal
+         COUNT(*) FILTER (WHERE extra_type IS NULL)::int AS legal,
+         MAX(seq)::int AS "lastSeq"
        FROM balls WHERE match_id = $1
        GROUP BY innings ORDER BY innings DESC LIMIT 1`,
       [req.params.id]
     );
     if (!rows[0]) return res.status(404).json({ error: 'No balls yet' });
-    const { innings, runs, wickets, legal } = rows[0];
+    const { innings, runs, wickets, legal, lastSeq } = rows[0];
     res.json({
-      innings, runs, wickets,
+      innings, runs, wickets, legal, lastSeq,
       overs: `${Math.floor(legal / 6)}.${legal % 6}`,
       runRate: legal ? Number(((runs * 6) / legal).toFixed(2)) : 0,
     });

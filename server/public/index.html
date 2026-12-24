@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Krikbuzz Live</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef3ef;--card:#fff;--ink:#12241b;--line:#cbd8cf;--board:#0d4a2f;--flood:#ffd43b;--out:#c92a2a}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0c1611;--card:#14231b;--ink:#e6f0e9;--line:#2b4235}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,sans-serif}
+header{background:var(--board);color:#fff;padding:14px 16px;position:sticky;top:0;z-index:1}
+h1{font-size:16px;margin:0}h2{font-size:18px;margin:0 0 8px}
+#score{font:700 56px/1 "Barlow Condensed",sans-serif;color:var(--flood)}
+#over{display:flex;gap:6px;margin-top:8px;min-height:32px;flex-wrap:wrap}
+#over b{width:32px;height:32px;border-radius:50%;background:#fff;color:#12241b;display:grid;place-items:center}
+#over b.w{background:var(--out);color:#fff}#over b.big{background:var(--flood)}
+main{max-width:900px;margin:auto;padding:12px;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+section{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;min-width:0}
+ul{list-style:none;margin:0;padding:0;max-height:300px;overflow:auto}
+li{border-bottom:1px solid var(--line);padding:6px 0;overflow-wrap:anywhere}
+input,select,button{font:inherit;padding:10px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);max-width:100%}
+button{background:var(--board);color:#fff;cursor:pointer}
+:focus-visible{outline:3px solid var(--flood);outline-offset:2px}
+form{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}form input{flex:1;min-width:140px}
+[hidden]{display:none!important}
+</style></head><body>
+<header>
+  <h1>Krikbuzz Live <span id="status" role="status">Connecting…</span></h1>
+  <div aria-live="polite"><div id="score">–</div><div id="info">Loading score…</div></div>
+  <div id="over" aria-label="Balls in this over"></div>
+</header>
+<p id="msg" role="alert" style="text-align:center;margin:8px"></p>
+<main>
+  <section id="account"><h2>Log in to play</h2>
+    <form id="auth">
+      <input id="name" placeholder="Name (only for sign up)" aria-label="Name" autocomplete="name">
+      <input id="email" type="email" placeholder="Email" aria-label="Email" required autocomplete="email">
+      <input id="password" type="password" placeholder="Password" aria-label="Password" required minlength="6">
+      <button value="login">Log in</button><button value="signup">Sign up</button>
+    </form></section>
+  <section><h2>Ball by ball</h2><ul id="feed"><li>Waiting for balls…</li></ul></section>
+  <section><h2>Predict the next over</h2><p id="next">Loading…</p>
+    <form id="predict"><select id="bucket" aria-label="Runs in the over"><option>0-5</option><option>6-10</option><option>11+</option></select><button>Predict</button></form></section>
+  <section><h2>Leaderboard</h2><ul id="board"><li>No points yet. Predict an over.</li></ul></section>
+  <section><h2>Fan chat</h2><ul id="chat" aria-live="polite"><li>No messages yet. Say hello.</li></ul>
+    <form id="say"><input id="text" maxlength="300" placeholder="Your message" aria-label="Chat message" required><button>Send</button></form></section>
+  <section><h2>Ask the match</h2>
+    <form id="ask"><input id="question" maxlength="200" placeholder="Who is the top scorer?" aria-label="Question" required><button>Ask</button></form>
+    <p id="answer" aria-live="polite"></p></section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const API = '/api/matches/demo';
+let token = localStorage.getItem('token');
+let s = null, lastSeq = 0, next = null, chatSeen = new Set();
+
+async function api(path, body) {
+  const res = await fetch(path, {
+    method: body ? 'POST' : 'GET',
+    headers: { 'Content-Type': 'application/json', ...(token && { Authorization: 'Bearer ' + token }) },
+    body: body && JSON.stringify(body),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (res.status === 401 && token) { token = null; localStorage.removeItem('token'); showAccount(); }
+  if (!res.ok) throw new Error(data.error || 'Something went wrong. Try again.');
+  return data;
+}
+const say = (text) => { $('msg').textContent = text; };
+const showAccount = () => { $('account').hidden = !!token; };
+
+function addItem(list, text, id) {
+  const ul = $(list);
+  if (!ul.dataset.filled) { ul.textContent = ''; ul.dataset.filled = 1; }
+  const li = document.createElement('li');
+  li.textContent = text;
+  if (id) li.id = id;
+  ul.prepend(li);
+  while (ul.children.length > 50) ul.lastChild.remove();
+}
+
+function drawScore() {
+  $('score').textContent = `${s.runs}/${s.wickets}`;
+  $('info').textContent = `Innings ${s.innings}, ${Math.floor(s.legal / 6)}.${s.legal % 6} overs, run rate ${s.legal ? (s.runs * 6 / s.legal).toFixed(2) : 0}`;
+}
+
+let overKey = '';
+function onBall(b) {
+  if (b.seq <= lastSeq) return;
+  lastSeq = b.seq;
+  // Count only balls newer than the score we loaded
+  if (b.seq > s.lastSeq) {
+    if (b.innings !== s.innings) Object.assign(s, { innings: b.innings, runs: 0, wickets: 0, legal: 0 });
+    s.runs += b.runs + b.extra_runs;
+    s.wickets += b.is_wicket ? 1 : 0;
+    s.legal += b.extra_type ? 0 : 1;
+    s.lastSeq = b.seq;
+    drawScore();
+  }
+  const key = `${b.innings}.${b.over_no}`;
+  if (key !== overKey) { overKey = key; $('over').textContent = ''; refreshGame(); }
+  const dot = document.createElement('b');
+  dot.textContent = b.is_wicket ? 'W' : b.extra_type ? (b.extra_type === 'wide' ? 'wd' : 'nb') : b.runs;
+  dot.className = b.is_wicket ? 'w' : b.runs >= 4 ? 'big' : '';
+  $('over').append(dot);
+  addItem('feed', `${b.over_no}.${b.ball_no} ${b.commentary || `${b.bowler} to ${b.batter}: ${dot.textContent}`}`, 'b' + b.seq);
+}
+
+async function refreshGame() {
+  try {
+    next = await api(API + '/next-over');
+    $('next').textContent = `Innings ${next.innings}, over ${next.over}`;
+    const { leaderboard } = await api(API + '/leaderboard');
+    if (leaderboard.length) {
+      $('board').textContent = '';
+      leaderboard.forEach((p, i) => {
+        const li = document.createElement('li');
+        li.textContent = `${i + 1}. ${p.name}: ${p.points} points`;
+        $('board').append(li);
+      });
+    }
+  } catch (e) { say(e.message); }
+}
+
+function onChat(m) {
+  if (chatSeen.has(m.id)) return;
+  chatSeen.add(m.id);
+  addItem('chat', `${m.name}: ${m.text}`);
+}
+const loadChat = async () => (await api(API + '/chat')).messages.forEach(onChat);
+
+function connect() {
+  const scheme = location.protocol === 'https:' ? 'wss' : 'ws';
+  const ws = new WebSocket(`${scheme}://${location.host}/ws?matchId=demo&since=${lastSeq}`);
+  ws.onopen = () => { $('status').textContent = '(live)'; loadChat().catch((e) => say(e.message)); };
+  ws.onmessage = (event) => {
+    const m = JSON.parse(event.data);
+    if (m.type === 'ball') onBall(m);
+    if (m.type === 'chat') onChat(m);
+    if (m.type === 'commentary' && $('b' + m.seq)) {
+      const li = $('b' + m.seq);
+      li.textContent = li.textContent.split(' ')[0] + ' ' + m.text;
+    }
+  };
+  ws.onclose = () => { $('status').textContent = '(reconnecting…)'; setTimeout(connect, 2000); };
+}
+
+function onSubmit(id, run) {
+  $(id).addEventListener('submit', async (e) => {
+    e.preventDefault(); say('');
+    try { await run(e); } catch (err) { say(err.message); }
+  });
+}
+onSubmit('auth', async (e) => {
+  const data = await api('/api/auth/' + e.submitter.value, {
+    name: $('name').value, email: $('email').value, password: $('password').value });
+  token = data.token; localStorage.setItem('token', token); showAccount();
+});
+onSubmit('predict', async () => {
+  if (!next) return;
+  await api(API + '/predictions', { innings: next.innings, over: next.over, bucket: $('bucket').value });
+  say(`Prediction saved for over ${next.over}.`);
+});
+onSubmit('say', async () => { await api(API + '/chat', { text: $('text').value }); $('text').value = ''; });
+onSubmit('ask', async () => {
+  $('answer').textContent = 'Checking the scorecard…';
+  try { $('answer').textContent = (await api(API + '/ask', { question: $('question').value })).answer; }
+  catch (err) { $('answer').textContent = ''; throw err; }
+});
+
+async function start() {
+  showAccount();
+  try {
+    s = await api(API + '/score');
+    lastSeq = Math.max(0, s.lastSeq - 30); // show recent balls first
+    drawScore();
+    connect();
+  } catch (e) { say(e.message); setTimeout(start, 3000); }
+}
+start();
+</script></body></html>
