@@ -1,6 +1,12 @@
 const express = require('express');
 const cors = require('cors');
 const { Pool } = require('pg');
+const { createAuthRouter, requireAuth } = require('./auth');
+
+if (!process.env.JWT_SECRET) {
+  console.error('JWT_SECRET is missing in .env');
+  process.exit(1);
+}
 
 const app = express();
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
@@ -11,14 +17,25 @@ app.use(express.json());
 
 // Required by the contract tests
 app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
+app.use('/api/auth', createAuthRouter(pool));
+app.get('/api/me', requireAuth, (req, res) => res.json({ user: req.user }));
 
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, async () => {
-  console.log(`Server running on http://localhost:${PORT}`);
-  try {
-    await pool.query('SELECT 1');
-    console.log('Database connected');
-  } catch (err) {
-    console.error('Database connection failed:', err.message);
-  }
+async function start() {
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS users (
+      id SERIAL PRIMARY KEY,
+      email TEXT UNIQUE NOT NULL,
+      password_hash TEXT NOT NULL,
+      name TEXT NOT NULL,
+      role TEXT NOT NULL DEFAULT 'fan' CHECK (role IN ('fan', 'admin')),
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    )`);
+  console.log('Database connected');
+  const PORT = process.env.PORT || 3000;
+  app.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`));
+}
+
+start().catch((err) => {
+  console.error('Startup failed:', err.message);
+  process.exit(1);
 });
