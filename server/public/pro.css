@@ -1,0 +1,18 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap');
+body{font-family:Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+h2{font-size:16px;font-weight:600}button{box-shadow:none;font-weight:600}button:active{transform:none}button:hover{filter:brightness(1.15)}
+section,.mini div{box-shadow:none;animation:none}
+#title h2{font-size:34px}#score,#side>b,#title h2,.side strong,.stats strong,.mini strong{font-family:'Barlow Condensed',sans-serif}
+.match{background:#141f45;box-shadow:none}#score{text-shadow:none;font-size:72px}.side div{font-size:15px;font-weight:700}
+.side.on:first-of-type strong{color:#7db2ff}
+#side button{display:flex;align-items:center;gap:10px;font-weight:500}#side button:hover{background:#ffffff10}#side nav button[aria-pressed=true]:hover{background:var(--blue)}
+#side>b{display:flex;align-items:center;gap:8px}svg.ic{flex:0 0 18px;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.player .extra{display:block;font-size:12px;color:var(--mute)}
+#chase{margin-top:12px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+#chase .row{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;text-align:center;color:var(--mute);font-size:12px}#chase strong{display:block;font:700 26px 'Barlow Condensed',sans-serif;color:var(--ink)}
+progress{width:100%;height:8px;margin-top:10px;accent-color:var(--gold)}
+#compare svg{width:100%;height:auto}#compare text{fill:var(--mute);font-size:11px}
+.note{color:var(--mute);font-size:13px}
+@media(max-width:900px){#side button{white-space:nowrap}#search{order:5;flex:1 1 100%;max-width:none}#crumb{font-size:14px}#title h2{font-size:28px}}
+@media(max-width:600px){.match{grid-template-columns:1fr 1.2fr 1fr;gap:4px}#score{font-size:42px}.side div{font-size:12px}.side strong{font-size:15px}.badge{width:40px;height:40px}.badge svg{width:40px;height:40px}
+#chase .row{grid-template-columns:repeat(3,1fr)}#card{overflow-x:auto}#card table{font-size:12px}#card th,#card td{padding:6px 2px}.picks{flex-direction:column}#login{right:4vw}}

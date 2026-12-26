@@ -64,14 +64,15 @@ body:not([data-view=live]) main section:not([data-tab]){display:none}
 .overrow b{width:32px;height:32px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--line);font-size:14px}.overrow b.big{background:var(--green);color:#06140e}.overrow b.w{background:var(--red)}
 table{width:100%;border-collapse:collapse;margin-bottom:14px;font-size:14px}th,td{padding:8px 4px;text-align:right;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}th{color:var(--mute)}
 </style>
-<link rel="stylesheet" href="/theme.css"></head><body>
+<link rel="stylesheet" href="/theme.css">
+<link rel="stylesheet" href="/pro.css"></head><body>
 <div class="wrap">
 <header>
   <div class="top"><h1>Krik<i>buzz</i> Live</h1><span id="status" role="status">Connecting…</span></div>
   <div class="match">
-    <div class="side"><span class="badge">MS</span><div>Mumbai Strikers</div><strong id="t0">–</strong></div>
+    <div class="side"><span class="badge">IND</span><div>India</div><strong id="t0">–</strong></div>
     <div class="mid" aria-live="polite"><div id="team"></div><div id="score">–</div><div id="info">Loading score…</div></div>
-    <div class="side"><span class="badge gold">CR</span><div>Chennai Riders</div><strong id="t1">–</strong></div>
+    <div class="side"><span class="badge gold">NZ</span><div>New Zealand</div><strong id="t1">–</strong></div>
   </div>
   <div hidden><div id="hero"></div><div id="crease"></div><div id="over"></div></div>
 </header>
@@ -82,7 +83,7 @@ table{width:100%;border-collapse:collapse;margin-bottom:14px;font-size:14px}th,t
 <main>
   <section data-tab="live"><div id="players"></div><p id="ship"></p><div id="overs">Loading overs…</div></section>
   <section data-tab="scorecard"><h2>Scorecard</h2><div id="card">Loading scorecard…</div></section>
-  <section data-tab="info"><h2>Match info</h2><p>Demo T20: Mumbai Strikers v Chennai Riders, a ball every 2 seconds, looping.</p><p>Predict an over: 10 points for the right bucket, 3 for the next one. Chat limit: 5 messages in 10 seconds.</p></section>
+  <section data-tab="info"><h2>Match info</h2><p>Demo T20: India v New Zealand, a ball every 2 seconds, looping.</p><p>Predict an over: 10 points for the right bucket, 3 for the next one. Chat limit: 5 messages in 10 seconds.</p></section>
   <section id="account"><h2>Log in to play</h2>
     <form id="auth">
       <input id="name" placeholder="Name (only for sign up)" aria-label="Name" autocomplete="name">
@@ -147,7 +148,7 @@ function addItem(list, text, id) {
 }
 
 function drawScore() {
-  $('team').textContent = (s.innings % 2 ? 'Mumbai Strikers' : 'Chennai Riders') + ' batting';
+  $('team').textContent = (s.innings % 2 ? 'India' : 'New Zealand') + ' batting';
   $('score').textContent = `${s.runs}/${s.wickets}`;
   $('info').textContent = `Innings ${s.innings}, ${Math.floor(s.legal / 6)}.${s.legal % 6} overs, run rate ${s.legal ? (s.runs * 6 / s.legal).toFixed(2) : 0}`;
 }
@@ -265,4 +266,4 @@ async function start() {
   } catch (e) { say(e.message); setTimeout(start, 3000); }
 }
 start();
-</script><script src="/board.js"></script><script src="/extras.js"></script><script src="/theme.js"></script></body></html>
+</script><script src="/board.js"></script><script src="/extras.js"></script><script src="/theme.js"></script><script src="/teams.js"></script><script src="/scorecard.js"></script><script src="/pro.js"></script></body></html>

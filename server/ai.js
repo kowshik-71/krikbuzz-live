@@ -101,7 +101,10 @@ async function createAI(pool, live) {
     const teams = (await pool.query('SELECT * FROM matches WHERE id = $1', [req.params.id])).rows[0];
 
     const words = question.toLowerCase().split(/[^a-z]+/);
-    const named = rows.flatMap((b) => [b.batter, b.bowler]).find((n) => words.includes(n.toLowerCase()));
+    const players = rows.flatMap((b) => [b.batter, b.bowler]);
+    // Full name first, then any part of it ("Sharma", "Santner")
+    const named = players.find((n) => question.toLowerCase().includes(n.toLowerCase()))
+      || players.find((n) => n.toLowerCase().split(' ').some((part) => part.length > 2 && words.includes(part)));
     const intent = named ? 'player' : await understand(question);
     console.log(`Ask: "${question}" -> ${intent}`);
     res.json({ answer: answerFrom(rows, intent, named, teams) });

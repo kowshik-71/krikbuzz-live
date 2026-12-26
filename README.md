@@ -1,43 +1,71 @@
 # Krikbuzz Live
 
-Real-time cricket match centre with AI commentary, over predictions and fan chat.
+Real-time cricket match centre with AI: live scores, ball-by-ball commentary, over predictions, fan chat and "Ask the match". The demo is a **simulated** India v New Zealand T20 that loops forever. Player names are real; every score is simulated.
 
-**Stack:** Node.js, Express, ws, PostgreSQL (Neon), Groq, plain HTML/CSS/JS.
+**Stack:** Node.js, Express, ws, PostgreSQL (Neon), Groq, optional Redis, plain HTML/CSS/JavaScript.
 
-**Bonus:** installable PWA with offline scorecard, wicket push notifications (needs VAPID keys in `.env`), voice "Ask the match" (Chrome).
+## Features
+- **Live:** scoreboard, run rate, projected score, last 6 balls, partnership, runs-per-over chart, batter and bowler cards
+- **Match flow:** target, chase tracker with required rate, result, innings comparison, AI innings summary with 3 highlights
+- **Scorecard:** both playing XIs, Batting / Out / Yet to bat, dismissal details, bowling figures
+- **Fans:** sign up and log in, predictions (10 points exact, 3 for the next bucket), leaderboard, moderated chat (5 messages per 10 seconds)
+- **AI:** a commentary line for every ball, grounded answers that refuse what the data cannot answer
+- **Extras:** installable PWA, offline score copy, wicket push alerts, voice questions, umpire signals, player search, mobile layout
 
 ## Run locally
 1. Node 20.6 or later. In the main folder: `npm install`
-2. `cd server`, copy `.env.example` to `.env` and fill it in.
+2. `cd server` and create `.env` (see below).
 3. `node --env-file=.env server.js`, then open http://localhost:3000
 
+| Variable | Needed | Use |
+|---|---|---|
+| DATABASE_URL | yes | PostgreSQL connection string |
+| JWT_SECRET | yes | signs login tokens |
+| GROQ_API_KEY | for AI | without it, fixed lines and keyword matching are used |
+| VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY | for push | `npx web-push generate-vapid-keys` |
+| REDIS_URL | optional | shares live messages between instances |
+| RUN_SIMULATOR | optional | `false` on every extra instance |
+| PORT, GROQ_MODEL, COMMENTARY_MODEL | optional | overrides |
+
+Admin: sign up, then run `UPDATE users SET role = 'admin' WHERE email = '...';` and log in again.
+
 ## Tests
-From the project root (on Windows PowerShell, `npm.cmd test` also works):
+From the main folder (in Windows PowerShell use `npm.cmd`):
 
-`npm test` runs the cricket rules and unit tests. No database or external API is needed.
+| Command | Checks |
+|---|---|
+| `npm test` | cricket rules, unit, live feed and scorecard tests |
+| `npm run test:contract` | API contract; start the server first |
 
-`npm run test:contract` checks the API. Start the server first.
+In `server`, with the server running: `node load-test.js` (50 fans, every ball within 1 second). Set `BASE` to test a live link.
 
 ## API
 | Method and path | Use |
 |---|---|
-| GET /api/health | Health check |
-| POST /api/auth/signup, /api/auth/login | Get a token |
-| GET /api/matches, /api/matches/:id/balls?since=seq | Matches and replay |
-| GET /api/matches/:id/score, /next-over, /leaderboard, /chat | Read match data |
-| POST /api/matches/:id/predictions, /chat, /ask | Fan actions (token) |
-| POST /api/matches/:id/simulate | Admin only |
-| WS /ws?matchId=demo&since=seq | Live balls, commentary, chat |
+| GET /api/health | health check |
+| POST /api/auth/signup, /api/auth/login | get a token |
+| GET /api/me | current user (token) |
+| GET /api/matches | list matches |
+| GET /api/matches/:id/balls?since=seq | replay |
+| GET /api/matches/:id/score, /next-over, /leaderboard, /chat, /summary | read match data |
+| POST /api/matches/:id/predictions, /chat, /ask | fan actions (token) |
+| POST /api/matches/:id/simulate | admin only |
+| GET /api/push/key, POST /api/push/subscribe | wicket alerts |
+| WS /ws?matchId=demo&since=seq | balls, commentary, chat, summaries |
 
-## Design notes
-**Missed balls:** every ball has a sequence number. A reconnecting client sends the last one. The server buffers live messages while it reads older balls from the database, then sends both in order.
+Without `since`, the WebSocket sends live messages only.
 
-**No invented stats:** the AI only classifies the question. Code calculates the numbers. AI commentary containing digits is replaced by a template.
+## Deploy (Render)
+Build: `npm install`. Start: `node server/server.js`. Add the variables above in the dashboard. Do not run a second copy against the same database unless it has `RUN_SIMULATOR=false`.
 
-**At 100,000 fans:** one Node process runs out of memory and CPU for socket fan-out first, then replay queries flood the database when many fans reconnect. Fixes: several WebSocket servers with Redis pub/sub, a separate simulator process, cached recent balls.
+## Walkthrough answers
+- **Missed balls:** the client sends its last `seq`; the server buffers live messages, sends the older balls, then the buffer.
+- **No invented stats:** code calculates every number. The AI only works out what is asked and words the commentary.
+- **At 100,000 fans:** socket fan-out in one process breaks first, then replay queries after mass reconnects. Fix with more instances, Redis and a cache of recent balls.
 
 ## Known limits
-- Two instances: set `REDIS_URL` on both and `RUN_SIMULATOR=false` on the second. The chat rate limit is still per instance.
-- AI commentary: a fresh line per ball while viewers watch; otherwise AI-written batch lines filled with that ball's players.
-- Innings summary: GET /api/matches/:id/summary.
-- If Groq is down, chat moderation falls back to a small word list.
+- The chat rate limit is per instance, and login attempts are not limited.
+- If Groq is unavailable, moderation uses a small word list only.
+- On Groq rate limits, commentary uses pre-written AI or fixed lines.
+
+See [ARCHITECTURE.md](ARCHITECTURE.md).

@@ -1,8 +1,10 @@
 // Always-live demo match: bowls one ball at a time, forever
 const MATCH_ID = 'demo';
 const TEAMS = [
-  ['Arjun', 'Rahul', 'Vikram', 'Sai', 'Kiran', 'Ravi', 'Teja', 'Manoj', 'Naveen', 'Suresh', 'Ajay'],
-  ['Rohan', 'Imran', 'Deepak', 'Nikhil', 'Farhan', 'Gopal', 'Harsha', 'Irfan', 'Jay', 'Karthik', 'Lokesh'],
+  ['Vaibhav Sooryavanshi', 'Abhishek Sharma', 'Ishan Kishan', 'Shreyas Iyer', 'Tilak Varma', 'Shivam Dube',
+    'Axar Patel', 'Mohammed Siraj', 'Prince Yadav', 'Varun Chakaravarthy', 'Arshdeep Singh'],
+  ['Tim Seifert', 'Finn Allen', 'Daryl Mitchell', 'Glenn Phillips', 'Bevon Jacobs', 'Michael Bracewell',
+    'Mitchell Santner', 'Nathan Smith', 'Adam Milne', 'Jacob Duffy', 'Blair Tickner'],
 ];
 
 const batting = (innings) => TEAMS[(innings - 1) % 2];
@@ -22,8 +24,8 @@ function apply(state, ball) {
     state.wickets++;
     const out = batting(state.innings).indexOf(ball.batter);
     const next = state.wickets + 1;
-    if (state.striker === out) state.striker = next;
-    else state.nonStriker = next;
+    if (state.nonStriker === out) state.nonStriker = next;
+    else state.striker = next;
   }
   if (!ball.extra_type) {
     state.legal++;
@@ -46,21 +48,29 @@ function nextBall(state) {
   else runs = [0, 0, 0, 1, 1, 1, 1, 2, 2, 3, 4, 4, 6][Math.floor(Math.random() * 13)];
 
   const overIndex = Math.floor(state.legal / 6);
+  const bowler = bowling(state.innings)[10 - (overIndex % 5)];
+  let dismissal = null;
+  if (wicket) {
+    const fielder = bowling(state.innings)[Math.floor(Math.random() * 6)];
+    const how = Math.random();
+    dismissal = how < 0.5 ? `c ${fielder} b ${bowler}` : how < 0.8 ? `b ${bowler}` : `lbw b ${bowler}`;
+  }
   return {
     seq: state.seq + 1,
     innings: state.innings,
     over_no: overIndex + 1,
     ball_no: (state.legal % 6) + 1,
     batter: batting(state.innings)[state.striker],
-    bowler: bowling(state.innings)[10 - (overIndex % 5)],
+    bowler, dismissal,
     runs, extra_type: extraType, extra_runs: extraRuns, is_wicket: wicket,
   };
 }
 
 async function createSimulator(pool, onBall = () => {}) {
+  await pool.query('ALTER TABLE balls ADD COLUMN IF NOT EXISTS dismissal TEXT');
   await pool.query(
-    `INSERT INTO matches (id, team_a, team_b) VALUES ($1, 'Mumbai Strikers', 'Chennai Riders')
-     ON CONFLICT (id) DO NOTHING`,
+    `INSERT INTO matches (id, team_a, team_b) VALUES ($1, 'India', 'New Zealand')
+     ON CONFLICT (id) DO UPDATE SET team_a = EXCLUDED.team_a, team_b = EXCLUDED.team_b`,
     [MATCH_ID]
   );
 
@@ -78,10 +88,10 @@ async function createSimulator(pool, onBall = () => {}) {
     const b = nextBall(state);
     await pool.query(
       `INSERT INTO balls (match_id, seq, innings, over_no, ball_no, batter, bowler,
-         runs, extra_type, extra_runs, is_wicket)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,
+         runs, extra_type, extra_runs, is_wicket, dismissal)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)`,
       [MATCH_ID, b.seq, b.innings, b.over_no, b.ball_no, b.batter, b.bowler,
-       b.runs, b.extra_type, b.extra_runs, b.is_wicket]
+       b.runs, b.extra_type, b.extra_runs, b.is_wicket, b.dismissal]
     );
     apply(state, b); // only after the ball is safely stored
     onBall(MATCH_ID, b);

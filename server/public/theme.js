@@ -73,7 +73,7 @@ bell.onclick = async () => {
 paintBell();
 
 // Page title, featured match card and small cards
-const title = make('div', { id: 'title', innerHTML: '<h2>Cricket never <i>stops.</i></h2><p>Every ball. Every boundary. Only on KRIKBUZZ.</p>' });
+const title = make('div', { id: 'title', innerHTML: '<h2>Cricket Never <i>Stops!</i></h2><p>Every ball, every moment, all in one place.</p>' });
 const match = document.querySelector('.match');
 document.querySelector('header').insertBefore(title, match);
 match.prepend(make('div', { className: 'tag', innerHTML: '<span>🏆 DOMESTIC T20 · DEMO MATCH</span><em>LIVE</em>' }));

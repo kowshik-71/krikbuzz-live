@@ -90,11 +90,11 @@ function createLive(pool) {
       ws.on('pong', () => { ws.isAlive = true; });
     });
     wss.on('close', () => clearInterval(timer));
+    return wss;
   }
 
   const hasViewers = (matchId) => (rooms.get(matchId)?.size || 0) > 0;
 
   return { attach, broadcast, onBall, hasViewers };
 }
-
 module.exports = { createLive };

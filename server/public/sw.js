@@ -1,5 +1,5 @@
-const CACHE = 'krikbuzz-v5';
-const SHELL = ['/', '/extras.js', '/board.js', '/theme.js', '/theme.css', '/manifest.json', '/icon.svg'];
+const CACHE = 'krikbuzz-v10';
+const SHELL = ['/', '/extras.js', '/board.js', '/theme.js', '/teams.js', '/scorecard.js', '/pro.js', '/pro.css', '/theme.css', '/manifest.json', '/icon.svg'];
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();

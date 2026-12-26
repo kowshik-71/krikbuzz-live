@@ -1,5 +1,5 @@
 // Match header, batter cards, over strips and scorecard, all built from stored balls
-const TEAMS = ['Mumbai Strikers', 'Chennai Riders'];
+const TEAMS = ['India', 'New Zealand'];
 const all = new Map();
 const keep = (b) => all.set(b.seq, b);
 const el = (tag, text, cls) => Object.assign(document.createElement(tag), { textContent: text ?? '', className: cls || '' });
