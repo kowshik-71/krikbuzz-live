@@ -1,38 +1,88 @@
 <!doctype html>
 <html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Krikbuzz Live</title>
 <link rel="manifest" href="/manifest.json">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#eef3ef;--card:#fff;--ink:#12241b;--line:#cbd8cf;--board:#0d4a2f;--flood:#ffd43b;--out:#c92a2a}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0c1611;--card:#14231b;--ink:#e6f0e9;--line:#2b4235}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,sans-serif}
-header{background:var(--board);color:#fff;padding:14px 16px;position:sticky;top:0;z-index:1}
-h1{font-size:16px;margin:0}h2{font-size:18px;margin:0 0 8px}
-#score{font:700 56px/1 "Barlow Condensed",sans-serif;color:var(--flood)}
-#over{display:flex;gap:6px;margin-top:8px;min-height:32px;flex-wrap:wrap}
-#over b{width:32px;height:32px;border-radius:50%;background:#fff;color:#12241b;display:grid;place-items:center}
-#over b.w{background:var(--out);color:#fff}#over b.big{background:var(--flood)}
-main{max-width:900px;margin:auto;padding:12px;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
-section{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;min-width:0}
-ul{list-style:none;margin:0;padding:0;max-height:300px;overflow:auto}
-li{border-bottom:1px solid var(--line);padding:6px 0;overflow-wrap:anywhere}
-input,select,button{font:inherit;padding:10px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);max-width:100%}
-button{background:var(--board);color:#fff;cursor:pointer}
-:focus-visible{outline:3px solid var(--flood);outline-offset:2px}
-form{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}form input{flex:1;min-width:140px}
-[hidden]{display:none!important}
-</style></head><body>
+:root{color-scheme:dark;--bg:#0b1020;--card:#151c32;--ink:#eef1fb;--mute:#97a0c0;--line:#27304f;--blue:#3d7bff;--gold:#ffc83d;--red:#ff4d5e;--green:#22c98a}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;padding-bottom:84px}
+.wrap{max-width:640px;margin:auto;padding:0 12px}
+.top{display:flex;justify-content:space-between;align-items:center;padding:12px 0}
+h1{margin:0;font:700 24px "Barlow Condensed",sans-serif}h1 i{color:var(--gold);font-style:normal}
+#status{font-size:13px;color:var(--green)}
+.hero{background:linear-gradient(135deg,#1d2a5e,#101633 60%,#241a4d);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 18px 40px #0008,inset 0 1px #fff2;transform-style:preserve-3d;transition:transform .15s}
+#team{font-weight:600}#score{font:700 64px/1.05 "Barlow Condensed",sans-serif;color:var(--gold);text-shadow:0 3px 0 #7a5200;transform:translateZ(30px)}
+#info,#crease{color:var(--mute);font-size:14px}
+#over{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;min-height:38px}
+#over b{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 30% 25%,#fff,#aab3d6);color:#101633;box-shadow:0 4px 8px #0007;animation:flip .5s}
+#over b.big{background:radial-gradient(circle at 30% 25%,#ffe9a8,#f0a500)}
+#over b.w{background:radial-gradient(circle at 30% 25%,#ff9aa4,#c4132a);color:#fff}
+@keyframes flip{from{transform:rotateY(180deg) scale(.4);opacity:0}}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px;box-shadow:0 8px 20px #0005;animation:rise .3s}
+@keyframes rise{from{transform:translateY(12px);opacity:0}}
+h2{margin:0 0 10px;font-size:17px}
+ul{list-style:none;margin:0;padding:0;max-height:52vh;overflow:auto}
+li{padding:10px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+#feed li{display:flex;gap:10px;align-items:center}
+#feed li[data-r]::before{content:attr(data-r);flex:0 0 34px;height:34px;border-radius:10px;display:grid;place-items:center;font-weight:700;background:var(--line)}
+#feed li.big::before{background:var(--gold);color:#101633}#feed li.w::before{background:var(--red);color:#fff}
+#board li{display:flex;justify-content:space-between}#board li:first-child{color:var(--gold);font-weight:600}
+input,select,button{font:inherit;min-height:44px;padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:#0e1428;color:var(--ink);max-width:100%}
+button{background:var(--blue);border:0;color:#fff;font-weight:600;cursor:pointer;box-shadow:0 4px 0 #1f49a8;transition:transform .1s,box-shadow .1s}
+button:active{transform:translateY(4px);box-shadow:none}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+form{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}form input,form select{flex:1;min-width:150px}
+#user{text-align:right;margin:8px 0 0;color:var(--mute)}#user button{min-height:34px;padding:2px 12px}
+#msg{position:fixed;bottom:92px;left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;background:#2b3766;padding:10px 16px;border-radius:12px;margin:0;z-index:5}#msg:empty{display:none}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;gap:6px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#101633f2;border-top:1px solid var(--line);justify-content:center}
+nav button{flex:1;max-width:150px;padding:6px 2px;white-space:nowrap;font-size:14px;background:transparent;box-shadow:none;color:var(--mute)}
+nav button[aria-pressed=true]{background:var(--blue);color:#fff}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.wrap{max-width:1100px}
+.match{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:8px;align-items:center;text-align:center;padding:14px 8px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(135deg,#17213f,#0e1530);box-shadow:0 18px 40px #0008}
+.side strong{font:700 20px "Barlow Condensed",sans-serif;display:block}.side{font-size:13px;color:var(--mute);opacity:.75}.side.on{opacity:1;color:var(--ink)}
+.badge{display:inline-grid;place-items:center;width:52px;height:52px;border-radius:50%;font-weight:700;color:#fff;background:radial-gradient(circle at 30% 25%,#7fa8ff,#1f3f9e);box-shadow:0 6px 12px #0008}
+.badge.gold{background:radial-gradient(circle at 30% 25%,#ffe08a,#b97800)}.side.on .badge{animation:spin 1s}
+@keyframes spin{from{transform:rotateY(360deg)}}
+#team{font-size:13px;color:var(--gold)}#score{font-size:46px}
+nav{position:sticky;inset:0 0 auto 0;justify-content:flex-start;overflow-x:auto;padding:8px 0;margin-top:8px;background:var(--bg);border:0}
+nav button{flex:0 0 auto;padding:6px 14px;border-radius:0;border-bottom:3px solid transparent}
+nav button[aria-pressed=true]{background:transparent;color:var(--ink);border-bottom-color:var(--red)}
+body{padding-bottom:24px}#msg{bottom:20px}
+.layout{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}@media(min-width:860px){.layout{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}}
+main section[data-tab]{display:none}
+body[data-view=live] main section[data-tab=live],body[data-view=live] main section:not([data-tab]),body[data-view=scorecard] section[data-tab=scorecard],body[data-view=predict] section[data-tab=predict],body[data-view=chat] section[data-tab=chat],body[data-view=ask] section[data-tab=ask],body[data-view=info] section[data-tab=info]{display:block}
+body:not([data-view=live]) main section:not([data-tab]){display:none}
+#players{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.player{display:flex;gap:10px;align-items:center;padding:10px;border-radius:12px;background:#0e1428;transition:transform .2s}.player:hover{transform:perspective(500px) rotateX(6deg) translateY(-3px)}
+.player strong{font-size:22px}.player small{color:var(--mute)}.face{display:grid;place-items:center;flex:0 0 46px;height:46px;border-radius:50%;background:var(--line);font-weight:700}
+#ship{color:var(--mute);white-space:pre-wrap}
+.overrow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line)}.overrow span{min-width:64px}
+.overrow b{width:32px;height:32px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--line);font-size:14px}.overrow b.big{background:var(--green);color:#06140e}.overrow b.w{background:var(--red)}
+table{width:100%;border-collapse:collapse;margin-bottom:14px;font-size:14px}th,td{padding:8px 4px;text-align:right;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}th{color:var(--mute)}
+</style>
+<link rel="stylesheet" href="/theme.css"></head><body>
+<div class="wrap">
 <header>
-  <h1>Krikbuzz Live <span id="status" role="status">Connecting…</span></h1>
-  <div aria-live="polite"><div id="score">–</div><div id="info">Loading score…</div></div>
-  <div id="over" aria-label="Balls in this over"></div>
+  <div class="top"><h1>Krik<i>buzz</i> Live</h1><span id="status" role="status">Connecting…</span></div>
+  <div class="match">
+    <div class="side"><span class="badge">MS</span><div>Mumbai Strikers</div><strong id="t0">–</strong></div>
+    <div class="mid" aria-live="polite"><div id="team"></div><div id="score">–</div><div id="info">Loading score…</div></div>
+    <div class="side"><span class="badge gold">CR</span><div>Chennai Riders</div><strong id="t1">–</strong></div>
+  </div>
+  <div hidden><div id="hero"></div><div id="crease"></div><div id="over"></div></div>
 </header>
+<nav aria-label="Sections"><button data-go="live">Live</button><button data-go="scorecard">Scorecard</button><button data-go="predict">Predict</button><button data-go="chat">Chat</button><button data-go="ask">Ask</button><button data-go="info">Match info</button></nav>
 <p id="user" style="text-align:right;margin:8px 16px 0" hidden><span id="who"></span> <button id="logout" type="button">Log out</button></p>
 <p id="msg" role="alert" style="text-align:center;margin:8px"></p>
+<div class="layout">
 <main>
+  <section data-tab="live"><div id="players"></div><p id="ship"></p><div id="overs">Loading overs…</div></section>
+  <section data-tab="scorecard"><h2>Scorecard</h2><div id="card">Loading scorecard…</div></section>
+  <section data-tab="info"><h2>Match info</h2><p>Demo T20: Mumbai Strikers v Chennai Riders, a ball every 2 seconds, looping.</p><p>Predict an over: 10 points for the right bucket, 3 for the next one. Chat limit: 5 messages in 10 seconds.</p></section>
   <section id="account"><h2>Log in to play</h2>
     <form id="auth">
       <input id="name" placeholder="Name (only for sign up)" aria-label="Name" autocomplete="name">
@@ -40,16 +90,20 @@ form{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}form input{flex:1;min-wi
       <input id="password" type="password" placeholder="Password" aria-label="Password" required minlength="6">
       <button value="login">Log in</button><button value="signup">Sign up</button>
     </form></section>
-  <section><h2>Ball by ball</h2><ul id="feed"><li>Waiting for balls…</li></ul></section>
-  <section><h2>Predict the next over</h2><p id="next">Loading…</p>
+  <section data-tab="live"><h2>Ball by ball</h2><ul id="feed"><li>Waiting for balls…</li></ul></section>
+  <section data-tab="predict"><h2>Predict the next over</h2><p id="next">Loading…</p>
     <form id="predict"><select id="bucket" aria-label="Runs in the over"><option>0-5</option><option>6-10</option><option>11+</option></select><button>Predict</button></form></section>
-  <section><h2>Leaderboard</h2><ul id="board"><li>No points yet. Predict an over.</li></ul></section>
-  <section><h2>Fan chat</h2><ul id="chat" aria-live="polite"><li>No messages yet. Say hello.</li></ul>
+  <section data-tab="predict"><h2>Leaderboard</h2><ul id="board"><li>No points yet. Predict an over.</li></ul></section>
+  <section data-tab="chat"><h2>Fan chat</h2><ul id="chat" aria-live="polite"><li>No messages yet. Say hello.</li></ul>
     <form id="say"><input id="text" maxlength="300" placeholder="Your message" aria-label="Chat message" required><button>Send</button></form></section>
-  <section><h2>Ask the match</h2>
+  <section data-tab="ask"><h2>Ask the match</h2>
     <form id="ask"><input id="question" maxlength="200" placeholder="Who is the top scorer?" aria-label="Question" required><button>Ask</button></form>
     <p id="answer" aria-live="polite"></p></section>
 </main>
+<aside><section id="star">Waiting for balls…</section></aside>
+</div>
+</div>
+
 <script>
 const $ = (id) => document.getElementById(id);
 const API = '/api/matches/demo';
@@ -93,6 +147,7 @@ function addItem(list, text, id) {
 }
 
 function drawScore() {
+  $('team').textContent = (s.innings % 2 ? 'Mumbai Strikers' : 'Chennai Riders') + ' batting';
   $('score').textContent = `${s.runs}/${s.wickets}`;
   $('info').textContent = `Innings ${s.innings}, ${Math.floor(s.legal / 6)}.${s.legal % 6} overs, run rate ${s.legal ? (s.runs * 6 / s.legal).toFixed(2) : 0}`;
 }
@@ -116,7 +171,11 @@ function onBall(b) {
   dot.textContent = b.is_wicket ? 'W' : b.extra_type ? (b.extra_type === 'wide' ? 'wd' : 'nb') : b.runs;
   dot.className = b.is_wicket ? 'w' : b.runs >= 4 ? 'big' : '';
   $('over').append(dot);
-  addItem('feed', `${b.over_no}.${b.ball_no} ${b.commentary || `${b.bowler} to ${b.batter}: ${dot.textContent}`}`, 'b' + b.seq);
+  $('crease').textContent = `🏏 ${b.batter}  •  ⚾ ${b.bowler}`;
+  addItem('feed', `${b.over_no - 1}.${b.ball_no} ${b.commentary || `${b.bowler} to ${b.batter}: ${dot.textContent}`}`, 'b' + b.seq);
+  const row = $('b' + b.seq);
+  row.dataset.r = dot.textContent;
+  row.className = dot.className;
 }
 
 async function refreshGame() {
@@ -181,6 +240,21 @@ onSubmit('ask', async () => {
   catch (err) { $('answer').textContent = ''; throw err; }
 });
 
+function showTab(tab) {
+  document.body.dataset.view = tab;
+  document.querySelectorAll('nav button').forEach((n) => n.setAttribute('aria-pressed', n.dataset.go === tab));
+}
+document.querySelectorAll('nav button').forEach((n) => n.addEventListener('click', () => showTab(n.dataset.go)));
+showTab('live');
+
+// 3D tilt on the score card
+$('hero').addEventListener('pointermove', (e) => {
+  const r = e.currentTarget.getBoundingClientRect();
+  const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+  e.currentTarget.style.transform = `perspective(700px) rotateY(${x * 8}deg) rotateX(${-y * 8}deg)`;
+});
+$('hero').addEventListener('pointerleave', (e) => { e.currentTarget.style.transform = ''; });
+
 async function start() {
   showAccount();
   try {
@@ -191,4 +265,4 @@ async function start() {
   } catch (e) { say(e.message); setTimeout(start, 3000); }
 }
 start();
-</script><script src="/extras.js"></script></body></html>
+</script><script src="/board.js"></script><script src="/extras.js"></script><script src="/theme.js"></script></body></html>

@@ -7,13 +7,15 @@ const TEAMS = [
 
 const batting = (innings) => TEAMS[(innings - 1) % 2];
 const bowling = (innings) => TEAMS[innings % 2];
-const newInnings = (innings) => ({
-  innings, legal: 0, wickets: 0, striker: 0, nonStriker: 1,
+const newInnings = (innings, target = null) => ({
+  innings, target, runs: 0, legal: 0, wickets: 0, striker: 0, nonStriker: 1,
 });
 
 // Moves the match state forward by one ball
 function apply(state, ball) {
   state.seq = ball.seq;
+  if (ball.innings !== state.innings) return; // old balls bowled after a chase was complete
+  state.runs = (state.runs || 0) + ball.runs + ball.extra_runs;
   const ran = ball.extra_type ? 0 : ball.runs;
   if (ran % 2 === 1) [state.striker, state.nonStriker] = [state.nonStriker, state.striker];
   if (ball.is_wicket) {
@@ -27,9 +29,11 @@ function apply(state, ball) {
     state.legal++;
     if (state.legal % 6 === 0) [state.striker, state.nonStriker] = [state.nonStriker, state.striker];
   }
-  // Innings over: 20 overs or 10 wickets. Innings number keeps increasing.
-  if (state.legal === 120 || state.wickets === 10) {
-    Object.assign(state, newInnings(state.innings + 1));
+  // Innings over: 20 overs, 10 wickets or target reached. Then the loop carries on.
+  const chased = state.innings % 2 === 0 && state.target && state.runs >= state.target;
+  if (chased || state.legal === 120 || state.wickets === 10) {
+    const target = state.innings % 2 ? state.runs + 1 : null;
+    Object.assign(state, newInnings(state.innings + 1, target));
   }
 }
 
@@ -64,7 +68,7 @@ async function createSimulator(pool, onBall = () => {}) {
   const state = { seq: 0, ...newInnings(1) };
   const { rows } = await pool.query(
     `SELECT * FROM balls WHERE match_id = $1
-     AND innings = (SELECT MAX(innings) FROM balls WHERE match_id = $1) ORDER BY seq`,
+     AND innings >= (SELECT MAX(innings) - (MAX(innings) - 1) % 2 FROM balls WHERE match_id = $1) ORDER BY seq`,
     [MATCH_ID]
   );
   if (rows[0]) state.innings = rows[0].innings;

@@ -23,13 +23,17 @@ async function createPredictionRouter(pool) {
     const { rows } = await pool.query(
       `SELECT b.innings, b.over_no,
          (SELECT COUNT(*) FROM balls w WHERE w.match_id = b.match_id
-            AND w.innings = b.innings AND w.is_wicket)::int AS wickets
+            AND w.innings = b.innings AND w.is_wicket)::int AS wickets,
+         (b.innings % 2 = 0 AND
+           (SELECT SUM(runs + extra_runs) FROM balls c WHERE c.match_id = b.match_id AND c.innings = b.innings) >
+           (SELECT SUM(runs + extra_runs) FROM balls p WHERE p.match_id = b.match_id AND p.innings = b.innings - 1)
+         ) AS chased
        FROM balls b WHERE b.match_id = $1 ORDER BY b.seq DESC LIMIT 1`,
       [req.params.id]
     );
     const last = rows[0];
     if (!last) return res.json({ innings: 1, over: 1 });
-    const ended = last.over_no >= 20 || last.wickets >= 10;
+    const ended = last.over_no >= 20 || last.wickets >= 10 || last.chased;
     res.json(ended
       ? { innings: last.innings + 1, over: 1 }
       : { innings: last.innings, over: last.over_no + 1 });

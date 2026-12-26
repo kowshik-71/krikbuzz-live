@@ -63,7 +63,8 @@ function createLive(pool) {
       ws.on('error', () => ws.terminate());
 
       try {
-        const { rows } = await pool.query(
+        // No since given: live balls only, not the whole history
+        const { rows } = !params.has('since') ? { rows: [] } : await pool.query(
           'SELECT * FROM balls WHERE match_id = $1 AND seq > $2 ORDER BY seq',
           [matchId, since]
         );

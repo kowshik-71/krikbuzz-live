@@ -3,9 +3,10 @@
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
+"scripts": {
+  "test": "node --test server/test/cricket.test.js server/test/unit.test.js",
+  "test:contract": "node --test server/test/contract.test.js"
+},
   "keywords": [],
   "author": "",
   "license": "ISC",

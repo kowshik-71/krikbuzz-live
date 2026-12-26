@@ -12,9 +12,11 @@ Real-time cricket match centre with AI commentary, over predictions and fan chat
 3. `node --env-file=.env server.js`, then open http://localhost:3000
 
 ## Tests
-In `server`: `node --test test/unit.test.js`
+From the project root (on Windows PowerShell, `npm.cmd test` also works):
 
-With the server running: `node --test test/contract.test.js`
+`npm test` runs the cricket rules and unit tests. No database or external API is needed.
+
+`npm run test:contract` checks the API. Start the server first.
 
 ## API
 | Method and path | Use |
