@@ -3,10 +3,11 @@
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
-"scripts": {
-  "test": "node --test server/test/cricket.test.js server/test/unit.test.js",
-  "test:contract": "node --test server/test/contract.test.js"
-},
+  "scripts": {
+    "test": "node --test server/test/cricket.test.js server/test/unit.test.js",
+    "test:contract": "node --test server/test/contract.test.js",
+    "start": "node server/server.js"
+  },
   "keywords": [],
   "author": "",
   "license": "ISC",
@@ -17,6 +18,7 @@
     "express": "^5.3.0",
     "jsonwebtoken": "^9.0.3",
     "pg": "^8.23.1",
+    "redis": "^6.4.0",
     "web-push": "^4.0.0",
     "ws": "^8.23.4"
   }
