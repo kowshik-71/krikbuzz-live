@@ -89,7 +89,8 @@ function answerFrom(balls, intent, player, teams) {
     case 'wickets': return `${wickets.length} wicket(s) down in innings ${inn}.`;
     case 'last_wicket': {
       const w = wickets[wickets.length - 1];
-      return w ? `${w.batter} was out, bowled by ${w.bowler}.` : 'No wicket yet in this innings.';
+      if (!w) return 'No wicket yet in this innings.';
+      return w.dismissal ? `${w.batter} was out: ${w.dismissal}.` : `${w.batter} was out, bowled by ${w.bowler}.`;
     }
     case 'last_ball': return `${last.bowler} to ${last.batter}: ${what(last)}.`;
     case 'this_over': return overText(last.over_no);

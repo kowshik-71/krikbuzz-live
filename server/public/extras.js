@@ -122,7 +122,7 @@ onBall = (b) => {
   const fresh = b.seq > lastSeq;
   showBall(b);
   // Replayed balls carry a timestamp, live ones do not
-  if (fresh && b.is_wicket && !b.created_at) wicketAlert(`${b.batter} is out, bowled by ${b.bowler}`);
+  if (fresh && b.is_wicket && !b.created_at) wicketAlert(`${b.batter} is out: ${b.dismissal || `b ${b.bowler}`}`);
 };
 
 // 5. Innings summary card

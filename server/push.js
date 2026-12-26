@@ -34,7 +34,7 @@ async function createPush(pool) {
     lastSent = Date.now();
     const { rows } = await pool.query('SELECT sub FROM push_subs');
     console.log(`Push: wicket alert to ${rows.length} subscriber(s)`);
-    const body = `${ball.batter} is out, bowled by ${ball.bowler}`;
+    const body = `${ball.batter} is out: ${ball.dismissal || `b ${ball.bowler}`}`;
     await Promise.all(rows.map(({ sub }) =>
       webpush.sendNotification(sub, body).catch(async (err) => {
         console.error('Push failed:', err.statusCode || err.message);
