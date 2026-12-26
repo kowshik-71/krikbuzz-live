@@ -2,6 +2,16 @@
 
 Real-time cricket match centre with AI: live scores, ball-by-ball commentary, over predictions, fan chat and "Ask the match". The demo is a **simulated** India v New Zealand T20 that loops forever. Player names are real; every score is simulated.
 
+**Live link:** ADD_LIVE_LINK_HERE (free hosting: the first visit after a quiet spell takes about a minute)
+
+## Test logins
+| Role | Email | Password |
+|---|---|---|
+| Fan | demo.fan@krikbuzz.app | DemoFan@2026 |
+| Admin | demo.admin@krikbuzz.app | DemoAdmin@2026 |
+
+These are demo accounts only. The admin can bowl one extra ball through `/simulate`.
+
 **Stack:** Node.js, Express, ws, PostgreSQL (Neon), Groq, optional Redis, plain HTML/CSS/JavaScript.
 
 ## Features
@@ -14,7 +24,7 @@ Real-time cricket match centre with AI: live scores, ball-by-ball commentary, ov
 
 ## Run locally
 1. Node 20.6 or later. In the main folder: `npm install`
-2. `cd server` and create `.env` (see below).
+2. `cd server`, copy `.env.example` to `.env` and fill it in (see below).
 3. `node --env-file=.env server.js`, then open http://localhost:3000
 
 | Variable | Needed | Use |
@@ -62,6 +72,23 @@ Build: `npm install`. Start: `node server/server.js`. Add the variables above in
 - **Missed balls:** the client sends its last `seq`; the server buffers live messages, sends the older balls, then the buffer.
 - **No invented stats:** code calculates every number. The AI only works out what is asked and words the commentary.
 - **At 100,000 fans:** socket fan-out in one process breaks first, then replay queries after mass reconnects. Fix with more instances, Redis and a cache of recent balls.
+
+## Feature status
+| Requirement | Status |
+|---|---|
+| M1 auth and roles, M2 live feed, M3 WebSocket replay | Done |
+| M4 predictions and leaderboard, M5 moderated chat | Done |
+| M6 AI commentary and Ask the match | Done, with fallbacks on Groq limits |
+| M7 responsive UI and accessibility basics | Done; not fully tested with a screen reader |
+| G1 Redis fan-out | Code done, tested locally with 2 instances; off unless REDIS_URL is set |
+| G2 innings summary | Done |
+| Bonus: PWA offline score, wicket push, voice ask | Done; behaviour depends on browser support |
+
+## AI usage log
+- **Claude (Anthropic):** wrote most of the server, UI, tests and documents step by step, and helped debug.
+- **Codex (OpenAI):** reviewed the project against the requirements and added tests.
+- **Me:** set up the services, ran and tested the app, chose the design and features, and deployed it.
+- **In the app:** Groq models write commentary and summaries, classify questions and moderate chat.
 
 ## Known limits
 - The chat rate limit is per instance, and login attempts are not limited.

@@ -65,5 +65,14 @@ With `REDIS_URL` set, instances share messages through Redis. Run the simulator 
 
 At 100,000 fans, socket fan-out in one process and replay queries after mass reconnects break first. Next steps: more hub instances, a separate simulator worker, a cache of recent balls.
 
+## Trade-offs
+| Choice | Why | Cost |
+|---|---|---|
+| One Node process | simple to run and explain | limited fan-out until more instances are added |
+| Plain JavaScript client | no build step, fast to load | layers that extend each other are harder to maintain |
+| Points calculated on read | cannot be scored twice | query grows with the number of balls |
+| Rules choose the number, AI words it | no invented statistics | fewer kinds of questions answered |
+| Free hosting and database | no cost | cold starts and usage limits |
+
 ## Known limits
 The chat rate limit is per instance. Login attempts are not rate limited.
