@@ -2,7 +2,7 @@
 
 Real-time cricket match centre with AI: live scores, ball-by-ball commentary, over predictions, fan chat and "Ask the match". The demo is a **simulated** India v New Zealand T20 that loops forever. Player names are real; every score is simulated.
 
-**Live link:** ADD_LIVE_LINK_HERE (free hosting: the first visit after a quiet spell takes about a minute)
+**Live link:** https://krikbuzz-live-cwhr.onrender.com (free hosting: the first visit after a quiet spell takes about a minute)
 
 ## Test logins
 | Role | Email | Password |
@@ -90,12 +90,16 @@ I built this project with AI assistance and directed it from setup to testing.
 **My work**
 - Set up Node, the Neon database, the Groq key and GitHub.
 - Decided the product direction: dashboard layout, navy theme, India v New Zealand match, team scorecard, umpire signals.
-- Ran each step on my machine and reported failures that led to fixes: voice input cutting off, repeated spoken replies, missing wicket notifications, leftover old team names, and a chase that never produced a result.
+- Ran each step and reported failures that led to fixes: voice input cutting off, repeated spoken replies, missing wicket notifications, leftover old team names, and a chase that never produced a result.
 - Cross-checked the work against the problem statement with a second AI tool.
+- Deployed it on Render and ran the live tests.
 
 **AI help**
 - Claude (Anthropic): wrote most of the code, tests and documents, and helped debug.
 - Codex (OpenAI): reviewed the project against the requirements and added tests.
+
+**AI inside the app**
+- Groq models write commentary and innings summaries, classify questions and moderate chat.
 
 ## Known limits
 - The chat rate limit is per instance, and login attempts are not limited.
