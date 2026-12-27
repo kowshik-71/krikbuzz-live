@@ -85,10 +85,17 @@ Build: `npm install`. Start: `node server/server.js`. Add the variables above in
 | Bonus: PWA offline score, wicket push, voice ask | Done; behaviour depends on browser support |
 
 ## AI usage log
-- **Claude (Anthropic):** wrote most of the server, UI, tests and documents step by step, and helped debug.
-- **Codex (OpenAI):** reviewed the project against the requirements and added tests.
-- **Me:** set up the services, ran and tested the app, chose the design and features, and deployed it.
-- **In the app:** Groq models write commentary and summaries, classify questions and moderate chat.
+I built this project with AI assistance and directed it from setup to testing.
+
+**My work**
+- Set up Node, the Neon database, the Groq key and GitHub.
+- Decided the product direction: dashboard layout, navy theme, India v New Zealand match, team scorecard, umpire signals.
+- Ran each step on my machine and reported failures that led to fixes: voice input cutting off, repeated spoken replies, missing wicket notifications, leftover old team names, and a chase that never produced a result.
+- Cross-checked the work against the problem statement with a second AI tool.
+
+**AI help**
+- Claude (Anthropic): wrote most of the code, tests and documents, and helped debug.
+- Codex (OpenAI): reviewed the project against the requirements and added tests.
 
 ## Known limits
 - The chat rate limit is per instance, and login attempts are not limited.
